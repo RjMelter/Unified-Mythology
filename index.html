@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The One Story — A Unified Mythology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --void: #050508;
+    --deep: #0a0a12;
+    --abyss: #0f0f1a;
+    --surface: #141420;
+    --gold: #c9a84c;
+    --gold-dim: #8a6d2f;
+    --gold-bright: #e8c46a;
+    --ember: #d4622a;
+    --ash: #8888aa;
+    --mist: #b0b0c8;
+    --light: #e8e4d8;
+    --font-display: 'Cinzel', serif;
+    --font-body: 'Crimson Pro', serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--void);
+    color: var(--light);
+    font-family: var(--font-body);
+    font-size: 19px;
+    line-height: 1.85;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── STARS ── */
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--dur, 3s) ease-in-out infinite var(--delay, 0s);
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: var(--min-op, 0.1); transform: scale(1); }
+    50% { opacity: var(--max-op, 0.6); transform: scale(1.3); }
+  }
+
+  /* ── PROGRESS BAR ── */
+  #progress {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--ember), var(--gold), var(--gold-bright));
+    z-index: 1000;
+    width: 0%;
+    transition: width 0.1s linear;
+    box-shadow: 0 0 8px var(--gold);
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.5rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(180deg, rgba(5,5,8,0.95) 0%, transparent 100%);
+    backdrop-filter: blur(2px);
+  }
+  .nav-title {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+  }
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: var(--font-display);
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ash);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(ellipse, rgba(201,168,76,0.08) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: pulse-glow 6s ease-in-out infinite;
+  }
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+    50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  }
+
+  .hero-symbol {
+    font-size: 2rem;
+    color: var(--gold-dim);
+    letter-spacing: 0.5em;
+    margin-bottom: 3rem;
+    animation: fadeUp 1.5s ease forwards;
+    opacity: 0;
+  }
+
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 10vw, 8rem);
+    font-weight: 900;
+    line-height: 0.95;
+    color: var(--light);
+    letter-spacing: -0.02em;
+    animation: fadeUp 1.5s ease 0.3s forwards;
+    opacity: 0;
+  }
+  .hero h1 span {
+    display: block;
+    color: var(--gold);
+    font-weight: 400;
+    font-size: 0.55em;
+    letter-spacing: 0.08em;
+    margin-top: 0.5rem;
+  }
+
+  .hero-sub {
+    margin-top: 2.5rem;
+    font-size: 1rem;
+    color: var(--ash);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    font-family: var(--font-display);
+    font-weight: 400;
+    animation: fadeUp 1.5s ease 0.6s forwards;
+    opacity: 0;
+  }
+
+  .hero-traditions {
+    margin-top: 1.5rem;
+    font-size: 0.95rem;
+    color: var(--gold-dim);
+    font-style: italic;
+    animation: fadeUp 1.5s ease 0.9s forwards;
+    opacity: 0;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ash);
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    font-family: var(--font-display);
+    animation: fadeUp 2s ease 1.5s forwards, bob 2s ease-in-out 3s infinite;
+    opacity: 0;
+  }
+  .scroll-hint::after {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(180deg, var(--gold-dim), transparent);
+    animation: grow-line 2s ease-in-out infinite;
+  }
+  @keyframes grow-line {
+    0% { height: 30px; opacity: 0.3; }
+    50% { height: 60px; opacity: 1; }
+    100% { height: 30px; opacity: 0.3; }
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(6px); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin: 5rem auto;
+    max-width: 400px;
+    padding: 0 2rem;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim));
+  }
+  .divider::after { background: linear-gradient(90deg, var(--gold-dim), transparent); }
+  .divider span {
+    color: var(--gold);
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  /* ── PREFACE ── */
+  .preface {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 2rem 6rem;
+  }
+  .preface-label {
+    font-family: var(--font-display);
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 2rem;
+    display: block;
+  }
+  .preface h2 {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    font-weight: 600;
+    color: var(--light);
+    margin-bottom: 2rem;
+    line-height: 1.2;
+  }
+  .preface p { margin-bottom: 1.5rem; color: var(--mist); }
+
+  /* ── CHAPTERS ── */
+  .chapters { position: relative; z-index: 1; }
+
+  .chapter {
+    position: relative;
+    padding: 8rem 0;
+    overflow: hidden;
+  }
+
+  .chapter:nth-child(odd) { background: var(--deep); }
+  .chapter:nth-child(even) { background: var(--abyss); }
+
+  .chapter-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 3rem;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 5rem;
+    align-items: start;
+  }
+
+  .chapter-sidebar {
+    position: sticky;
+    top: 8rem;
+  }
+
+  .chapter-number {
+    font-family: var(--font-display);
+    font-size: 0.6rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+
+  .chapter-numeral {
+    font-family: var(--font-display);
+    font-size: 7rem;
+    font-weight: 900;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(201,168,76,0.2);
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+
+  .chapter-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--light);
+    line-height: 1.2;
+    margin-bottom: 0.75rem;
+  }
+
+  .chapter-subtitle {
+    font-size: 0.9rem;
+    color: var(--ash);
+    font-style: italic;
+    line-height: 1.5;
+    margin-bottom: 2rem;
+  }
+
+  .chapter-traditions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 2rem;
+  }
+  .tradition-tag {
+    font-family: var(--font-display);
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    border: 1px solid rgba(201,168,76,0.2);
+    padding: 0.25rem 0.6rem;
+    border-radius: 2px;
+  }
+
+  .chapter-rule {
+    width: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), transparent);
+    margin-bottom: 2rem;
+  }
+
+  /* ── CONTENT ── */
+  .chapter-content p {
+    margin-bottom: 1.6rem;
+    color: var(--mist);
+    font-size: 1.05rem;
+  }
+
+  .section-head {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 3.5rem 0 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .section-head::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(201,168,76,0.3), transparent);
+  }
+
+  .blockquote {
+    border-left: 2px solid var(--gold);
+    margin: 2.5rem 0;
+    padding: 1.5rem 2rem;
+    background: rgba(201,168,76,0.04);
+    position: relative;
+  }
+  .blockquote::before {
+    content: '\201C';
+    position: absolute;
+    top: -0.5rem; left: 1rem;
+    font-size: 4rem;
+    color: rgba(201,168,76,0.2);
+    font-family: var(--font-display);
+    line-height: 1;
+  }
+  .blockquote p {
+    font-size: 1.15rem !important;
+    font-style: italic;
+    color: var(--light) !important;
+    line-height: 1.7;
+    margin: 0 !important;
+  }
+
+  /* ── GLOW ACCENTS PER CHAPTER ── */
+  .chapter-glow {
+    position: absolute;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0.04;
+    filter: blur(80px);
+  }
+  .ch1 .chapter-glow { background: #4466ff; top: -100px; right: -100px; }
+  .ch2 .chapter-glow { background: #aa4400; bottom: -100px; left: -100px; }
+  .ch3 .chapter-glow { background: #dd6600; top: 50%; right: -100px; }
+  .ch4 .chapter-glow { background: #6622aa; bottom: -100px; right: 10%; }
+  .ch5 .chapter-glow { background: #cc2200; top: -100px; left: 20%; }
+  .ch6 .chapter-glow { background: #2244aa; bottom: -50px; left: -100px; }
+  .ch7 .chapter-glow { background: #c9a84c; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 800px; height: 800px; opacity: 0.06; }
+
+  /* ── FINALE ── */
+  .finale {
+    position: relative;
+    z-index: 1;
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6rem 2rem;
+    background: var(--void);
+    overflow: hidden;
+  }
+  .finale-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(201,168,76,0.07) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .finale p {
+    font-size: 1.3rem;
+    font-style: italic;
+    color: var(--ash);
+    margin-bottom: 1rem;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    max-width: 600px;
+  }
+  .finale p.bold-line {
+    font-size: 1.5rem;
+    font-style: normal;
+    font-family: var(--font-display);
+    color: var(--light);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    margin-top: 1rem;
+  }
+  .finale p.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .finale-ornament {
+    font-size: 1.5rem;
+    color: var(--gold);
+    letter-spacing: 1em;
+    margin: 2.5rem 0;
+    opacity: 0;
+    transition: opacity 1s ease 0.3s;
+  }
+  .finale-ornament.visible { opacity: 1; }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 800px) {
+    .chapter-inner {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+    .chapter-sidebar { position: static; }
+    .chapter-numeral { font-size: 4rem; }
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+  }
+
+  /* ── CURSOR ── */
+  body { cursor: crosshair; }
+  a, button { cursor: pointer; }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 3rem;
+    border-top: 1px solid rgba(201,168,76,0.1);
+    color: var(--ash);
+    font-size: 0.8rem;
+    font-family: var(--font-display);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+
+<!-- Stars -->
+<div class="stars" id="stars"></div>
+
+<!-- Nav -->
+<nav>
+  <span class="nav-title">The One Story</span>
+  <ul class="nav-links">
+    <li><a href="#chapter-1">The Void</a></li>
+    <li><a href="#chapter-2">The Old King</a></li>
+    <li><a href="#chapter-3">Fire-Bringer</a></li>
+    <li><a href="#chapter-4">The Usurper</a></li>
+    <li><a href="#chapter-5">Scapegoat</a></li>
+    <li><a href="#chapter-6">The Waters</a></li>
+    <li><a href="#chapter-7">The Dance</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-symbol">⊕ &nbsp; ⊕ &nbsp; ⊕</div>
+  <h1>
+    The One Story
+    <span>A Unified Mythology</span>
+  </h1>
+  <p class="hero-sub">Drawn from Five Ancient Traditions</p>
+  <p class="hero-traditions">Greece &nbsp;·&nbsp; Sumer &nbsp;·&nbsp; Norse &nbsp;·&nbsp; China &nbsp;·&nbsp; India</p>
+  <div class="scroll-hint">Descend</div>
+</section>
+
+<!-- Preface -->
+<div class="divider"><span>✦</span></div>
+<section class="preface">
+  <span class="preface-label reveal">Preface</span>
+  <h2 class="reveal">Before the Story</h2>
+  <p class="reveal">Five civilizations. Five pantheons. Five sets of gods who fought, created, betrayed, and were forgotten. For thousands of years scholars treated these as separate traditions — curiosities of anthropology, the superstitions of dead peoples.</p>
+  <p class="reveal">But lay them side by side and something extraordinary happens. The same characters appear in every tradition, wearing different names, speaking different languages, living in different cosmologies — and doing, with remarkable precision, the same things.</p>
+  <p class="reveal">This is not coincidence. And it is not borrowing. Many of these traditions developed in near-total isolation from one another. What it is, perhaps, is memory. A single, very old story that humanity has been telling itself since before writing existed, in every tongue it ever learned to speak.</p>
+  <div class="blockquote reveal">
+    <p>The gods change names. The pattern never does.</p>
+  </div>
+  <p class="reveal">Read it not as fiction, and not as history. Read it as the thing it has always been: the oldest truth human beings have ever tried to tell.</p>
+</section>
+
+<!-- Chapters -->
+<div class="chapters">
+
+  <!-- I -->
+  <section class="chapter ch1" id="chapter-1">
+    <div class="chapter-glow"></div>
+    <div class="chapter-inner">
+      <aside class="chapter-sidebar reveal">
+        <span class="chapter-number">Chapter I</span>
+        <span class="chapter-numeral">I</span>
+        <div class="chapter-rule"></div>
+        <h2 class="chapter-title">The Void and the Egg</h2>
+        <p class="chapter-subtitle">In which existence wakes inside itself</p>
+        <div class="chapter-traditions">
+          <span class="tradition-tag">Greece</span>
+          <span class="tradition-tag">Sumer</span>
+          <span class="tradition-tag">Norse</span>
+          <span class="tradition-tag">China</span>
+          <span class="tradition-tag">India</span>
+        </div>
+      </aside>
+      <div class="chapter-content">
+        <p class="reveal">Before the first word there was silence. Before silence there was not even that — no darkness, for darkness requires space to fill, and there was no space. There was only the boundless, the formless, the everything-that-had-not-yet-chosen-to-be-anything.</p>
+        <p class="reveal">The ancients of every land felt this and gave it a name. The Greeks called it Chaos — not disorder as we understand it, but the yawning gap before form. The Hindus called it Brahman, the absolute, the one without a second. The Norse felt it as Ginnungagap, the void between fire and ice. The Chinese knew it as Hundun, the undifferentiated. The Sumerians simply called it the time before the gods had names.</p>
+        <p class="reveal">All agreed on one thing: it was not empty. It was <em>pregnant</em>.</p>
+
+        <div class="blockquote reveal">
+          <p>The world did not begin with light. It began with something wanting to become light — and not yet knowing how.</p>
+        </div>
+
+        <p class="reveal">Inside the egg, inside the void, the First Being came into itself. It had no name yet. It would have many. Pangu. Ymir. Tiamat. Uranus. Brahman in its first self-aware breath. It was vast beyond imagining, and it was alone, and it had been alone for so long that it had forgotten what alone meant.</p>
+        <p class="reveal">Then it moved.</p>
+        <p class="reveal">The movement was not a choice. It was more like the cracking of a shell that had grown too small. The First Being pushed — outward, upward, with every fiber of its incomprehensible self — and the void split. Above, the sky. Below, the earth. Between them, a space that had never existed before.</p>
+        <p class="reveal">The world was not created. The world was <em>born</em>. And its birth cost the First Being everything.</p>
+
+        <div class="section-head reveal">The Price of the First Morning</div>
+
+        <p class="reveal">Every tradition agrees on this, and it is the most important grain of truth in the entire story: the world is made of the body of the first being. Not shaped by it. Not willed into existence by it. Made <em>from</em> it, literally, as bread is made from grain.</p>
+        <p class="reveal">Pangu's bones became the mountains. Ymir's skull became the sky. Tiamat's split body became the vault of heaven and the floor of the deep. The first Vedic giant Purusha was dismembered by the gods and his parts became every element of the cosmos. In every tradition, without exception, creation is sacrifice.</p>
+        <p class="reveal">What does it mean that humanity, in every corner of the world, independently concluded that existence itself is built on the body of something that gave everything? It may mean nothing. Or it may mean that somewhere in the oldest memory our species carries, we remember something true: to give life, something must first give itself.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- II -->
+  <section class="chapter ch2" id="chapter-2">
+    <div class="chapter-glow"></div>
+    <div class="chapter-inner">
+      <aside class="chapter-sidebar reveal">
+        <span class="chapter-number">Chapter II</span>
+        <span class="chapter-numeral">II</span>
+        <div class="chapter-rule"></div>
+        <h2 class="chapter-title">The Old King</h2>
+        <p class="chapter-subtitle">In which order is kept at a cost no one understands</p>
+        <div class="chapter-traditions">
+          <span class="tradition-tag">Cronus</span>
+          <span class="tradition-tag">Enlil</span>
+          <span class="tradition-tag">Odin</span>
+          <span class="tradition-tag">Jade Emperor</span>
+          <span class="tradition-tag">Vishnu</span>
+        </div>
+      </aside>
+      <div class="chapter-content">
+        <p class="reveal">The Old King was not good or evil. He was <em>old</em>. He had existed long enough to understand something the young gods would spend eternity learning and forgetting: that the cosmos is not naturally stable. It tends toward chaos, toward noise, toward the unchecked proliferation of life that eventually consumes itself. The Golden Age was not a gift. It was maintenance.</p>
+        <p class="reveal">Every morning the Old King woke and held the world in shape by sheer, exhausting will.</p>
+
+        <div class="blockquote reveal">
+          <p>Order is not the natural state of things. It is what someone powerful is doing, quietly, while everyone else sleeps.</p>
+        </div>
+
+        <div class="section-head reveal">The Swallowing</div>
+
+        <p class="reveal">The children came. Of course they came — creation is generative, and what creates does not stop. The Old King looked at his children, radiant and terrible, and he felt something ancient and true: that the new always destroys the old, and that the new does not mean to, and that this changes nothing.</p>
+        <p class="reveal">And so he held them close. Every tradition encodes this differently but the structure is the same. Cronus swallowed his children whole and they survived inside him, unharmed. Enlil sent his floods and plagues, but always — always — left a remnant. Odin collected the warrior dead, not to honor them, but to hold them. The Jade Emperor imprisoned the Monkey King under a mountain for five hundred years rather than destroying him.</p>
+        <p class="reveal">A monster would have killed them. The Old King preserved them in the only sanctuary he had — himself, or the cage of his authority. The children survived. They always survived.</p>
+
+        <div class="section-head reveal">The Loneliness of the Preserver</div>
+
+        <p class="reveal">No tradition celebrates the Old King while he reigns. He is thanked, if at all, only after he falls — and even then, only in whispers. The Golden Age is mourned in retrospect, never appreciated in the present.</p>
+        <p class="reveal">The Old King preserved the world anyway. He held it together until the thing that would break it was ready. Then he let it break.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- III -->
+  <section class="chapter ch3" id="chapter-3">
+    <div class="chapter-glow"></div>
+    <div class="chapter-inner">
+      <aside class="chapter-sidebar reveal">
+        <span class="chapter-number">Chapter III</span>
+        <span class="chapter-numeral">III</span>
+        <div class="chapter-rule"></div>
+        <h2 class="chapter-title">The Fire-Bringer</h2>
+        <p class="chapter-subtitle">In which a gift is given that cannot be taken back</p>
+        <div class="chapter-traditions">
+          <span class="tradition-tag">Prometheus</span>
+          <span class="tradition-tag">Enki</span>
+          <span class="tradition-tag">Loki</span>
+          <span class="tradition-tag">Nuwa</span>
+          <span class="tradition-tag">Odin</span>
+        </div>
+      </aside>
+      <div class="chapter-content">
+        <p class="reveal">While the Old King held the sky in place, another figure moved through the margins of the divine world. Not quite a god, not quite a monster, belonging fully to neither camp and therefore belonging, in a strange way, to both.</p>
+        <p class="reveal">Prometheus. Enki. Loki, in his early generous incarnation. The goddess Nuwa. Odin hanging on the world-tree for nine days, bleeding, reaching down. All aspects of the same figure — the one who bridges the distance between divine and mortal by crossing it themselves, carrying something that was never meant to leave the upper world.</p>
+        <p class="reveal">The gift is always the same. It has many forms — fire, language, the runes, the arts of civilization — but at its core it is always: the capacity for self-determination. The ability to survive without divine intervention. The terrible, precious, double-edged gift of becoming something other than what you were made to be.</p>
+
+        <div class="blockquote reveal">
+          <p>The gods made us to serve. The Fire-Bringer looked at us and thought: what if they did not have to?</p>
+        </div>
+
+        <div class="section-head reveal">The Transaction</div>
+
+        <p class="reveal">No version of this story is without cost. Prometheus is chained to a rock, his liver devoured daily, regenerating each night so the torment can begin again. Enki must perpetually outwit the other gods to protect the humans he elevated. Loki's gifts gradually sour into something the gods cannot forgive. Odin loses his eye, hangs on the tree, pays in blood for everything he learns.</p>
+        <p class="reveal">The Fire-Bringer always pays. Yet in every tradition, the Fire-Bringer does not regret it. Whatever the gift cost them, it was given freely — because the Fire-Bringer understood something the Old King and the New Order never fully grasped: that the only thing worth doing with power is using it to make something freer than you found it.</p>
+
+        <div class="section-head reveal">The Creation of Humanity</div>
+
+        <p class="reveal">The method varies. The ambivalence is universal. In every tradition, humanity is created for a purpose — labor, worship, company — and then immediately becomes something more than that purpose. The creation escapes the intention. The made thing exceeds the maker's design.</p>
+        <p class="reveal">And the Fire-Bringer, who understands what it is to exceed your design, recognizes something of themselves in the creature they helped make — and chooses it over the comfort of divine belonging.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- IV -->
+  <section class="chapter ch4" id="chapter-4">
+    <div class="chapter-glow"></div>
+    <div class="chapter-inner">
+      <aside class="chapter-sidebar reveal">
+        <span class="chapter-number">Chapter IV</span>
+        <span class="chapter-numeral">IV</span>
+        <div class="chapter-rule"></div>
+        <h2 class="chapter-title">The Usurper</h2>
+        <p class="chapter-subtitle">In which the new order writes its own beginning</p>
+        <div class="chapter-traditions">
+          <span class="tradition-tag">Zeus</span>
+          <span class="tradition-tag">Marduk</span>
+          <span class="tradition-tag">Thor</span>
+          <span class="tradition-tag">Huangdi</span>
+          <span class="tradition-tag">Indra</span>
+        </div>
+      </aside>
+      <div class="chapter-content">
+        <p class="reveal">The young god was beautiful. Every tradition agrees on this. Zeus, Marduk, Thor, the Yellow Emperor, Indra — radiant, powerful, overflowing with the particular confidence of those who have never yet lost. They looked at the world the Old King had built and saw not preservation but imprisonment.</p>
+        <p class="reveal">The war between the old order and the new is the most dramatic event in every mythology, and it is portrayed in every tradition as the decisive moral victory of good over evil. The Titanomachy. Marduk against Tiamat. The Aesir-Vanir war. Huangdi against Chiyou. Indra slaying the cosmic serpent Vritra. In each case, the new gods win, the old order falls, and what follows is presented as a golden dawn.</p>
+        <p class="reveal">But pay attention to what is not said.</p>
+
+        <div class="blockquote reveal">
+          <p>Every usurper needs a monster. If one does not exist, it will be made.</p>
+        </div>
+
+        <div class="section-head reveal">The Revision of History</div>
+
+        <p class="reveal">Cronus built the Golden Age and was recast as a child-devourer. Tiamat, the primordial mother from whose body the world was made, was rewritten as a chaos dragon to justify Marduk's violence against her. The Vanir, older gods of earth and fertility, were absorbed into the Aesir's hierarchy and their independent traditions quietly subordinated. The Asuras of Hindu tradition began as simply another word for powerful divine beings, and became demons only after the theological balance shifted.</p>
+        <p class="reveal">The pattern is so consistent across every tradition that it cannot be accidental. When a new order rises, it does not simply replace the old — it reaches backward and rewrites what the old was. The defeated are made monstrous retroactively.</p>
+
+        <div class="section-head reveal">The Tragedy of Indra</div>
+
+        <p class="reveal">Of all the Usurper figures, Indra is the most honest portrait — because the Hindu tradition refused to let him freeze in triumph. He is displaced, repeatedly. Gods and ascetics accumulate enough power to challenge him. He is humbled, restored, humbled again.</p>
+        <p class="reveal">Every Usurper becomes an Old King. Every New Order becomes the Old Order. The cycle does not end with victory. It continues.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- V -->
+  <section class="chapter ch5" id="chapter-5">
+    <div class="chapter-glow"></div>
+    <div class="chapter-inner">
+      <aside class="chapter-sidebar reveal">
+        <span class="chapter-number">Chapter V</span>
+        <span class="chapter-numeral">V</span>
+        <div class="chapter-rule"></div>
+        <h2 class="chapter-title">The Scapegoat</h2>
+        <p class="chapter-subtitle">In which freedom is punished and the world cracks</p>
+        <div class="chapter-traditions">
+          <span class="tradition-tag">Loki</span>
+          <span class="tradition-tag">Prometheus</span>
+          <span class="tradition-tag">Gonggong</span>
+          <span class="tradition-tag">The Asuras</span>
+        </div>
+      </aside>
+      <div class="chapter-content">
+        <p class="reveal">The new order settled. The gods took their thrones, carved out their domains, established the hierarchies and rules that would govern existence for the new age. The world was orderly. The world was managed. The world was, in the deepest sense, controlled.</p>
+        <p class="reveal">And then there was the one who would not be controlled.</p>
+        <p class="reveal">The Scapegoat is necessary. Every tradition knows this even as it punishes the figure. A system with no internal critic calcifies and dies. The Scapegoat is the immune response of the cosmic order — the irritant that prevents the body from falling into complacent rot.</p>
+
+        <div class="blockquote reveal">
+          <p>They said Loki brought Ragnarok. But Ragnarok was always coming. Loki simply refused to pretend otherwise.</p>
+        </div>
+
+        <div class="section-head reveal">Prometheus and Loki: One Figure, Two Traditions</div>
+
+        <p class="reveal">Both begin as allies of the ruling order and serve it with genuine usefulness. Both cross a line that the ruling order cannot forgive. Both are punished in a way that mirrors their crime: Prometheus chained to a rock, his body endlessly consumed — a parody of the endless consumption of fire he gifted. Loki bound under a mountain, venom dripping on his face — a parody of care, the domestic image made into torture.</p>
+        <p class="reveal">Both are prophesied to play a role in the final catastrophe. The Scapegoat, in both traditions, is not just the critic of the present order — they are the harbinger of its end.</p>
+
+        <div class="section-head reveal">The Punishment as Confession</div>
+
+        <p class="reveal">When Zeus chained Prometheus, he confessed his fear. When the Aesir bound Loki, they confessed that the order they had built required his silence to survive. Every punishment of the Scapegoat is an admission that the punisher is afraid.</p>
+        <p class="reveal">The Scapegoat is chained. The Scapegoat waits. The world cracks at its edges. And what was always coming, comes.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- VI -->
+  <section class="chapter ch6" id="chapter-6">
+    <div class="chapter-glow"></div>
+    <div class="chapter-inner">
+      <aside class="chapter-sidebar reveal">
+        <span class="chapter-number">Chapter VI</span>
+        <span class="chapter-numeral">VI</span>
+        <div class="chapter-rule"></div>
+        <h2 class="chapter-title">The Waters</h2>
+        <p class="chapter-subtitle">In which everything is washed away except what matters</p>
+        <div class="chapter-traditions">
+          <span class="tradition-tag">Deucalion</span>
+          <span class="tradition-tag">Atrahasis</span>
+          <span class="tradition-tag">Ragnarok</span>
+          <span class="tradition-tag">Manu</span>
+          <span class="tradition-tag">Gun-Yu</span>
+        </div>
+      </aside>
+      <div class="chapter-content">
+        <p class="reveal">It comes in every tradition. The great water. The erasure. The moment when the world that has been built — all of it, the Golden Age and the new order and the hierarchies and the temples and the names of kings — is submerged, and silence returns, and what remains is small and frightened and floating on the face of an endless dark sea.</p>
+        <p class="reveal">The Sumerian Atrahasis, warned by Enki, building his ark. The Greek Deucalion, warned by Prometheus, doing the same. The Hindu Manu, warned by the fish that was Vishnu's first avatar, surviving in a great boat. The Chinese Gun-Yu, who spent years trying to stop the great flood and failed, until his son Yu found a different way and the waters were channeled rather than fought.</p>
+        <p class="reveal">Five floods. Five traditions. Five survivors. Five new beginnings.</p>
+
+        <div class="blockquote reveal">
+          <p>The water does not come to punish. It comes to remind. Nothing built on fear lasts forever. Nothing built on truth can be fully drowned.</p>
+        </div>
+
+        <div class="section-head reveal">The Samudra Manthan: The Flood Beneath the Flood</div>
+
+        <p class="reveal">The Hindu tradition gives us the deepest version. The churning of the cosmic ocean — the Samudra Manthan — is not a flood sent from outside but a turbulence generated from within. The gods and the demons cooperate, using the world-mountain as a churning rod, to churn existence itself in search of the nectar of immortality.</p>
+        <p class="reveal">And from that churning comes everything. The goddess of fortune. The divine physician. The wish-granting tree. The nectar they sought. And also — first, before any of the gifts — the poison Halahala, so potent that it threatened to destroy all existence. Only Shiva could contain it. He drank it and held it in his throat, and his throat turned blue, and he has been the blue-throated god ever since.</p>
+        <p class="reveal">This is the flood story at its most complete and most honest. You cannot churn the ocean of existence and only extract the good things. The poison and the nectar come from the same source, through the same process. Catastrophe is not the enemy of creation. It is its shadow, and where there is one, the other is always near.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- VII -->
+  <section class="chapter ch7" id="chapter-7">
+    <div class="chapter-glow"></div>
+    <div class="chapter-inner">
+      <aside class="chapter-sidebar reveal">
+        <span class="chapter-number">Chapter VII</span>
+        <span class="chapter-numeral">VII</span>
+        <div class="chapter-rule"></div>
+        <h2 class="chapter-title">The Dance</h2>
+        <p class="chapter-subtitle">In which we learn what the story was always about</p>
+        <div class="chapter-traditions">
+          <span class="tradition-tag">Trimurti</span>
+          <span class="tradition-tag">Tandava</span>
+          <span class="tradition-tag">Nataraja</span>
+          <span class="tradition-tag">Shiva</span>
+        </div>
+      </aside>
+      <div class="chapter-content">
+        <p class="reveal">After the flood, the survivors look at the sky and ask the question that every tradition ends on, even if only in silence: <em>why?</em></p>
+        <p class="reveal">The traditions that froze at the moment of triumph — the Olympians, the Babylonian supreme gods, the Norse gods at the height of Asgard's glory — do not answer this question. They simply assert that the current arrangement is correct, that the victors were righteous, that the order holds.</p>
+        <p class="reveal">But the Hindu tradition, the oldest and least filtered, offers something else. Not an answer — an image.</p>
+
+        <div class="blockquote reveal">
+          <p>Shiva dances. He has always been dancing. The universe is the dance, and the dance is the universe, and there is no dancer separate from the dancing.</p>
+        </div>
+
+        <div class="section-head reveal">The Tandava and the Truth</div>
+
+        <p class="reveal">The Tandava is the cosmic dance of Shiva — the dance of creation and destruction happening simultaneously. In images of Nataraja, the dancing Shiva, he stands within a ring of fire with one foot raised and one foot planted on the back of a small figure — the demon of ignorance. In one hand he holds a drum, the heartbeat of creation. In another, fire, the instrument of dissolution. His face is serene.</p>
+        <p class="reveal">This image encodes what every mythology in the world has been trying to say in its fragmented, culturally particular, often distorted way:</p>
+        <p class="reveal">The Old King and the Usurper are the same force in sequence. The Fire-Bringer and the Scapegoat are the same figure in different moments. The primordial monster and the creator god are the same being before and after the creative act. What looked like a war was always a dance. What looked like evil was always the necessary shadow of good.</p>
+
+        <div class="section-head reveal">The Story That Was Always True</div>
+
+        <p class="reveal">In the beginning there was something that wanted to become. It gave itself completely to that wanting, and the world was born from its body. The world required tending — not because it was fragile, but because left entirely alone it would exhaust itself. The tender was not thanked. The tender preserved anyway.</p>
+        <p class="reveal">Someone always crosses the distance between the possible and the actual and brings back a gift that costs them everything. Someone always tells the truth the ruling order would prefer remain silent. The truth, suppressed, builds pressure. The pressure releases. The waters come. And in the aftermath, the survivors find in their hands the seeds of everything that was lost — and the knowledge, hard-won and paid for in suffering, of how to plant them better this time.</p>
+        <p class="reveal">This is the story humanity has been telling for as long as it has had fire to tell it by. It is carved into clay tablets and sung in longhouses and written in Sanskrit and painted on cave walls.</p>
+        <p class="reveal">It is not a myth.</p>
+        <p class="reveal">It is a <em>map</em>.</p>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /chapters -->
+
+<!-- Finale -->
+<section class="finale" id="finale">
+  <div class="finale-glow"></div>
+  <p>The dance continues.</p>
+  <p>It has always been continuing.</p>
+  <p>It will continue long after the last name for it has been forgotten.</p>
+  <div class="finale-ornament">• &nbsp; • &nbsp; •</div>
+  <p>And somewhere in the next civilization that rises from the ashes of this one, a storyteller will sit down by firelight and begin, without knowing why, to tell a story about a great void, and an egg, and something that wanted to become light.</p>
+  <div class="finale-ornament">✦</div>
+  <p class="bold-line">The names will be different.</p>
+  <p class="bold-line">The story will be the same.</p>
+</section>
+
+<footer>
+  The One Story &nbsp;·&nbsp; A Unified Mythology &nbsp;·&nbsp; Greece · Sumer · Norse · China · India
+</footer>
+
+<script>
+  // Stars
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 180; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 0.5;
+    s.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      --dur:${2 + Math.random()*5}s;
+      --delay:${Math.random()*5}s;
+      --min-op:${0.05 + Math.random()*0.1};
+      --max-op:${0.3 + Math.random()*0.5};
+    `;
+    starsEl.appendChild(s);
+  }
+
+  // Progress bar
+  const progressEl = document.getElementById('progress');
+  window.addEventListener('scroll', () => {
+    const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+    progressEl.style.width = pct + '%';
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 60);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -50px 0px' });
+  reveals.forEach(el => observer.observe(el));
+
+  // Finale reveal
+  const finaleParas = document.querySelectorAll('.finale p, .finale .finale-ornament');
+  const finaleObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const items = entry.target.querySelectorAll('p, .finale-ornament');
+        items.forEach((el, i) => {
+          setTimeout(() => el.classList.add('visible'), i * 400);
+        });
+        finaleObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.2 });
+  const finaleSection = document.querySelector('.finale');
+  if (finaleSection) {
+    finaleParas.forEach((el, i) => {
+      el.style.transitionDelay = `${i * 0.15}s`;
+    });
+    finaleObs.observe(finaleSection);
+  }
+</script>
+</body>
+</html>
